@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akash Bhuyan — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f0ebe0;
+    --accent: #ff4500;
+    --accent2: #00cfff;
+    --muted: #161616;
+    --border: #222;
+    --text-dim: #666;
+    --card-bg: #111;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; cursor: none; }
+  .cursor { position: fixed; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s; }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(255,69,0,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s; }
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 4rem; transition: border-color 0.3s, background 0.3s; }
+  nav.scrolled { background: rgba(8,8,8,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 3px; color: var(--white); text-decoration: none; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; max-width: 100%; padding: 0; }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 8rem 4rem 4rem 4rem; position: relative; z-index: 2; }
+  .hero-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+  .hero-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(5rem, 9vw, 10rem); line-height: 0.9; letter-spacing: 2px; margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 0.8s 0.4s forwards; }
+  .hero-name .line2 { color: var(--accent); }
+  .hero-desc { font-size: 1rem; line-height: 1.8; color: var(--text-dim); max-width: 420px; margin-bottom: 2.5rem; opacity: 0; animation: fadeUp 0.8s 0.6s forwards; }
+  .hero-desc strong { color: var(--white); }
+  .hero-cta { display: flex; gap: 1rem; opacity: 0; animation: fadeUp 0.8s 0.8s forwards; }
+  .btn { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; padding: 1rem 2rem; text-decoration: none; transition: all 0.25s; display: inline-block; }
+  .btn-primary { background: var(--accent); color: var(--black); font-weight: 700; }
+  .btn-primary:hover { background: var(--white); }
+  .btn-outline { border: 1px solid var(--border); color: var(--text-dim); }
+  .btn-outline:hover { border-color: var(--accent2); color: var(--accent2); }
+  .hero-right { position: relative; display: flex; align-items: center; justify-content: center; }
+  .orb { width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,69,0,0.25), rgba(0,207,255,0.08), transparent 70%); animation: pulse 4s ease-in-out infinite; position: relative; }
+  .orb::before { content: ''; position: absolute; inset: 20px; border-radius: 50%; border: 1px solid rgba(255,69,0,0.15); animation: spin 20s linear infinite; }
+  .orb::after { content: ''; position: absolute; inset: 60px; border-radius: 50%; border: 1px dashed rgba(0,207,255,0.15); animation: spin 14s linear infinite reverse; }
+  .hero-stats { position: absolute; bottom: 3rem; right: 4rem; display: flex; gap: 3rem; opacity: 0; animation: fadeUp 0.8s 1s forwards; }
+  .stat-item { text-align: right; }
+  .stat-number { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--accent); line-height: 1; }
+  .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+
+  .noise-overlay { position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1000; opacity: 0.4; }
+
+  section { padding: 7rem 4rem; max-width: 1400px; margin: 0 auto; }
+  .section-header { display: flex; align-items: baseline; gap: 1.5rem; margin-bottom: 4rem; }
+  .section-num { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--accent); letter-spacing: 2px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: 2px; line-height: 1; }
+  .section-line { flex: 1; height: 1px; background: var(--border); margin-left: 1rem; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .about-text p { font-size: 1.05rem; line-height: 1.9; color: #aaa; margin-bottom: 1.5rem; }
+  .about-text p strong { color: var(--white); font-weight: 500; }
+  .about-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+  .tag { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 1.5px; padding: 0.4rem 0.9rem; border: 1px solid var(--border); color: var(--text-dim); text-transform: uppercase; transition: all 0.2s; }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+  .about-card { background: var(--card-bg); border: 1px solid var(--border); padding: 2.5rem; position: relative; overflow: hidden; }
+  .about-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent); }
+  .about-card-label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 1rem; }
+  .about-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 1px; margin-bottom: 0.3rem; }
+  .about-card p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; }
+  .edu-list { list-style: none; }
+  .edu-list li { padding: 1.2rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .edu-list li:last-child { border-bottom: none; }
+  .edu-degree { font-size: 0.9rem; font-weight: 500; }
+  .edu-school { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.2rem; }
+  .edu-year { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--accent2); white-space: nowrap; }
+
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .skill-card { background: var(--card-bg); border: 1px solid var(--border); padding: 2rem; position: relative; transition: border-color 0.3s, transform 0.3s; overflow: hidden; }
+  .skill-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .skill-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+  .skill-cat { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .skill-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 1px; margin-bottom: 1rem; }
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pill { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; padding: 0.3rem 0.7rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: #aaa; }
+
+  .exp-list { display: flex; flex-direction: column; }
+  .exp-item { display: grid; grid-template-columns: 200px 1fr; gap: 3rem; padding: 3rem 0; border-bottom: 1px solid var(--border); }
+  .exp-item:last-child { border-bottom: none; }
+  .exp-date { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 2px; color: var(--accent); margin-bottom: 0.5rem; text-transform: uppercase; }
+  .exp-company { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; color: var(--text-dim); line-height: 1; }
+  .exp-role { font-size: 0.8rem; color: #555; margin-top: 0.4rem; }
+  .exp-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 1px; margin-bottom: 1rem; }
+  .exp-bullets { list-style: none; }
+  .exp-bullets li { font-size: 0.9rem; color: #888; line-height: 1.8; padding-left: 1.2rem; position: relative; margin-bottom: 0.5rem; }
+  .exp-bullets li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 0.8rem; }
+
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+  .project-card { background: var(--card-bg); border: 1px solid var(--border); padding: 2.5rem; position: relative; transition: border-color 0.3s, transform 0.3s; overflow: hidden; }
+  .project-card:hover { border-color: var(--accent2); transform: translateY(-6px); }
+  .project-card::before { content: attr(data-num); position: absolute; top: 1.5rem; right: 2rem; font-family: 'Bebas Neue', sans-serif; font-size: 5rem; color: rgba(255,255,255,0.03); line-height: 1; }
+  .project-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; color: var(--accent2); text-transform: uppercase; margin-bottom: 1rem; }
+  .project-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 1px; margin-bottom: 0.8rem; line-height: 1.1; }
+  .project-card p { font-size: 0.88rem; color: #888; line-height: 1.7; margin-bottom: 1.5rem; }
+  .project-tech { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tech-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; padding: 0.25rem 0.6rem; background: rgba(0,207,255,0.07); border: 1px solid rgba(0,207,255,0.2); color: var(--accent2); }
+
+  .cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .cert-card { background: var(--card-bg); border: 1px solid var(--border); padding: 1.5rem; transition: border-color 0.3s; }
+  .cert-card:hover { border-color: var(--accent); }
+  .cert-issuer { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .cert-card h4 { font-size: 0.9rem; font-weight: 500; line-height: 1.4; }
+  .cert-year { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text-dim); margin-top: 0.5rem; }
+
+  .contact-section { background: var(--card-bg); border: 1px solid var(--border); border-top: 3px solid var(--accent); padding: 5rem 4rem; max-width: 1400px; margin: 0 auto 4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .contact-headline { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 6vw, 5rem); line-height: 0.95; letter-spacing: 2px; margin-bottom: 1rem; }
+  .contact-headline span { color: var(--accent); }
+  .contact-sub { font-size: 0.95rem; color: var(--text-dim); line-height: 1.8; }
+  .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-link { display: flex; align-items: center; gap: 1.5rem; padding: 1.2rem 1.5rem; border: 1px solid var(--border); text-decoration: none; transition: all 0.25s; }
+  .contact-link:hover { border-color: var(--accent); background: rgba(255,69,0,0.04); }
+  .contact-link-label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; min-width: 60px; }
+  .contact-link-value { font-size: 0.9rem; color: #aaa; }
+  .contact-link:hover .contact-link-value { color: var(--white); }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center; }
+  footer p { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text-dim); letter-spacing: 1px; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 2rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 8rem 2rem 4rem; }
+    .hero-stats { right: 2rem; gap: 1.5rem; }
+    section { padding: 5rem 2rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .exp-item { grid-template-columns: 1fr; gap: 1rem; }
+    .contact-section { grid-template-columns: 1fr; padding: 3rem 2rem; gap: 3rem; }
+    footer { padding: 1.5rem 2rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="noise-overlay"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">AB<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">// CS Undergrad · ML Engineer · Quant Enthusiast</div>
+    <h1 class="hero-name">
+      <div>AKASH</div>
+      <div class="line2">BHUYAN</div>
+    </h1>
+    <p class="hero-desc">
+      Building intelligent systems at the intersection of
+      <strong>Machine Learning</strong>, <strong>Financial Markets</strong>, and <strong>Data Science</strong>.
+      Currently pursuing B.E. in Computer Science at MIT AOE, Pune.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="#contact" class="btn btn-outline">Get In Touch</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="orb"></div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-number">2</div>
+      <div class="stat-label">Internships</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">5+</div>
+      <div class="stat-label">Certifications</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">3+</div>
+      <div class="stat-label">ML Projects</div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-num">01</span>
+    <h2 class="section-title">About Me</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>A <strong>Computer Science undergraduate</strong> at MIT Academy of Engineering, Pune with a strong interest in Machine Learning, Financial Markets, and Mathematics.</p>
+      <p>I enjoy analyzing data, identifying patterns, and using structured problem-solving to build meaningful solutions. Continuously learning about <strong>quantitative trading</strong>, market behavior, and predictive modelling.</p>
+      <p>My goal is to work in a role where analytical thinking and technical skills solve real-world financial or business problems.</p>
+      <div class="about-tags">
+        <span class="tag">Machine Learning</span>
+        <span class="tag">Financial Markets</span>
+        <span class="tag">Data Science</span>
+        <span class="tag">Quantitative Analysis</span>
+        <span class="tag">Python</span>
+        <span class="tag">Neural Networks</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="about-card" style="margin-bottom:1.5rem;">
+        <div class="about-card-label">Education</div>
+        <ul class="edu-list">
+          <li>
+            <div><div class="edu-degree">B.E. Computer Science</div><div class="edu-school">MIT Academy of Engineering, Pune</div></div>
+            <div class="edu-year">Current</div>
+          </li>
+          <li>
+            <div><div class="edu-degree">Higher Secondary Education</div><div class="edu-school">Air Force School Viman Nagar, Pune</div></div>
+            <div class="edu-year">Prior</div>
+          </li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <div class="about-card-label">Contact</div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">Pune, Maharashtra</h3>
+        <p>akashbhuyan07@gmail.com</p>
+        <p style="margin-top:0.3rem;">+91 7507274849</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Skills</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">⌨️</div>
+      <div class="skill-cat">Core</div>
+      <h3>Programming</h3>
+      <div class="skill-pills"><span class="pill">Python</span><span class="pill">C</span><span class="pill">C++</span><span class="pill">Java</span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🤖</div>
+      <div class="skill-cat">AI / ML</div>
+      <h3>Machine Learning</h3>
+      <div class="skill-pills"><span class="pill">Scikit-learn</span><span class="pill">TensorFlow</span><span class="pill">Keras</span><span class="pill">OpenCV</span><span class="pill">NumPy</span><span class="pill">Pandas</span><span class="pill">Matplotlib</span><span class="pill">Seaborn</span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">📊</div>
+      <div class="skill-cat">Techniques</div>
+      <h3>Algorithms</h3>
+      <div class="skill-pills"><span class="pill">Regression</span><span class="pill">Classification</span><span class="pill">K-Means</span><span class="pill">Neural Networks</span><span class="pill">NLP</span><span class="pill">Computer Vision</span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🗄️</div>
+      <div class="skill-cat">Data</div>
+      <h3>Databases</h3>
+      <div class="skill-pills"><span class="pill">MySQL</span><span class="pill">MongoDB</span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">📈</div>
+      <div class="skill-cat">Finance</div>
+      <h3>Quantitative</h3>
+      <div class="skill-pills"><span class="pill">Technical Analysis</span><span class="pill">Fundamental Analysis</span><span class="pill">Probability & Stats</span><span class="pill">Market Analysis</span></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🔬</div>
+      <div class="skill-cat">Process</div>
+      <h3>Data Science</h3>
+      <div class="skill-pills"><span class="pill">EDA</span><span class="pill">Feature Engineering</span><span class="pill">Model Validation</span><span class="pill">Preprocessing</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Experience</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="exp-list">
+    <div class="exp-item reveal">
+      <div class="exp-meta">
+        <div class="exp-date">Jul – Aug 2025</div>
+        <div class="exp-company">Prodigy<br>Infotech</div>
+        <div class="exp-role">Remote</div>
+      </div>
+      <div>
+        <h3 class="exp-title">Machine Learning Intern</h3>
+        <ul class="exp-bullets">
+          <li>Implemented Linear Regression model for continuous variable prediction after data cleaning and feature selection.</li>
+          <li>Built an unsupervised K-Means Clustering model to group data points and interpret underlying patterns.</li>
+          <li>Hands-on experience in EDA, preprocessing, model training, validation using Python (Pandas, NumPy, Scikit-learn, Matplotlib).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-meta">
+        <div class="exp-date">Jun – Jul 2025</div>
+        <div class="exp-company">Cod<br>Soft</div>
+        <div class="exp-role">Remote</div>
+      </div>
+      <div>
+        <h3 class="exp-title">AI Intern</h3>
+        <ul class="exp-bullets">
+          <li>Developed AI applications including Tic-Tac-Toe game AI, rule-based chatbots, and a Neural Network–based Image Captioning model.</li>
+          <li>Utilized Python, TensorFlow/Keras, and NLTK for model development and experimentation.</li>
+          <li>Gained practical understanding of computer vision, NLP fundamentals, and search/decision-making algorithms.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Projects</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card reveal" data-num="01">
+      <div class="project-tag">// Recommendation Systems</div>
+      <h3>Movies Recommendation System</h3>
+      <p>Personalized movie recommendation engine using both content-based and collaborative filtering approaches, delivering tailored suggestions based on user preferences and item similarity.</p>
+      <div class="project-tech"><span class="tech-badge">Python</span><span class="tech-badge">Pandas</span><span class="tech-badge">Scikit-Learn</span><span class="tech-badge">Collaborative Filtering</span></div>
+    </div>
+    <div class="project-card reveal" data-num="02">
+      <div class="project-tag">// Environmental Data Science</div>
+      <h3>Global Air Quality & Weather Unification</h3>
+      <p>Large-scale EDA to identify seasonal and climate patterns across global datasets. Applied Random Forest to analyze patterns and make weather-related predictions with interpretable features.</p>
+      <div class="project-tech"><span class="tech-badge">Python</span><span class="tech-badge">Random Forest</span><span class="tech-badge">EDA</span><span class="tech-badge">Matplotlib</span></div>
+    </div>
+    <div class="project-card reveal" data-num="03">
+      <div class="project-tag">// Computer Vision · NLP</div>
+      <h3>Neural Network Image Captioning</h3>
+      <p>Deep learning model combining CNN visual feature extraction with LSTM sequence generation to automatically produce natural language captions for images.</p>
+      <div class="project-tech"><span class="tech-badge">TensorFlow</span><span class="tech-badge">Keras</span><span class="tech-badge">NLTK</span><span class="tech-badge">OpenCV</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section style="padding-top:0;">
+  <div class="section-header reveal">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Certifications</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="cert-grid">
+    <div class="cert-card reveal"><div class="cert-issuer">Cisco</div><h4>CCNA: Introduction to Networks</h4><div class="cert-year">Oct 2025</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">IBM SkillsBuild</div><h4>Introduction to Retrieval Augmented Generation</h4><div class="cert-year">2025</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">IBM SkillsBuild</div><h4>Ethical Considerations for Generative AI</h4><div class="cert-year">2025</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">NSE India</div><h4>Financial Markets: Beginner Module</h4><div class="cert-year">2025</div></div>
+    <div class="cert-card reveal"><div class="cert-issuer">Zerodha Varsity</div><h4>Technical Analysis Module</h4><div class="cert-year">2025</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<div id="contact" class="contact-section reveal">
+  <div>
+    <h2 class="contact-headline">LET'S<br><span>CONNECT</span></h2>
+    <p class="contact-sub">Open to internship opportunities, research collaborations, and interesting projects in ML, data science, and quantitative finance.</p>
+  </div>
+  <div class="contact-links">
+    <a href="mailto:akashbhuyan07@gmail.com" class="contact-link">
+      <span class="contact-link-label">Email</span><span class="contact-link-value">akashbhuyan07@gmail.com</span>
+    </a>
+    <a href="https://github.com/AB-1817" target="_blank" class="contact-link">
+      <span class="contact-link-label">GitHub</span><span class="contact-link-value">github.com/AB-1817</span>
+    </a>
+    <a href="https://www.linkedin.com/in/akash-bhuyan-98a330308" target="_blank" class="contact-link">
+      <span class="contact-link-label">LinkedIn</span><span class="contact-link-value">linkedin.com/in/akash-bhuyan</span>
+    </a>
+    <a href="tel:+917507274849" class="contact-link">
+      <span class="contact-link-label">Phone</span><span class="contact-link-value">+91 7507274849</span>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 Akash Bhuyan — All rights reserved</p>
+  <p>MIT Academy of Engineering · Pune, India</p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  });
+  (function animateRing() {
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  })();
+  document.querySelectorAll('a, button, .skill-card, .project-card, .cert-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; ring.style.width = '52px'; ring.style.height = '52px'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; ring.style.width = '36px'; ring.style.height = '36px'; });
+  });
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
